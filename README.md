@@ -2,6 +2,8 @@
 
 A simple, responsive calculator built with HTML, CSS and JavaScript.
 
+**Live Demo:** https://mekaushal05.github.io/Calculator/
+
 ## Features
 
 - **Core arithmetic**: Digits `0`–`9`, decimal point (`.`), addition (`+`), subtraction (`-`), multiplication (`×`), division (`÷`), and equals (`=`).
