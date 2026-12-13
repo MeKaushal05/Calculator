@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple, responsive calculator built with HTML, CSS and JavaScript">
+  <title>Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="calculator" aria-label="Calculator">
+      <header class="calculator-header">
+        <h1 class="calculator-title">Calculator</h1>
+      </header>
+
+      <div class="display-panel" role="region" aria-label="Display">
+        <div
+          id="expression"
+          class="display-expression"
+          aria-label="Current expression"
+          aria-live="off"
+        ></div>
+        <div
+          id="display"
+          class="display-result"
+          role="status"
+          aria-live="polite"
+          aria-label="Result"
+        >0</div>
+      </div>
+
+      <div class="keypad" role="group" aria-label="Calculator keypad">
+        <!-- Row 1: All Clear, Clear, Backspace -->
+        <button
+          type="button"
+          class="btn btn-danger btn-span-2"
+          data-action="all-clear"
+          data-key="Escape"
+          aria-label="All clear"
+        >AC</button>
+        <button
+          type="button"
+          class="btn btn-utility"
+          data-action="clear"
+          data-key="Delete"
+          aria-label="Clear entry"
+        >C</button>
+        <button
+          type="button"
+          class="btn btn-utility"
+          data-action="backspace"
+          data-key="Backspace"
+          aria-label="Backspace"
+        >&#9003;</button>
+
+        <!-- Row 2 -->
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="7" data-key="7" aria-label="7">7</button>
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="8" data-key="8" aria-label="8">8</button>
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="9" data-key="9" aria-label="9">9</button>
+        <button type="button" class="btn btn-operator" data-action="operator" data-value="÷" data-key="/" aria-label="Divide">&divide;</button>
+
+        <!-- Row 3 -->
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="4" data-key="4" aria-label="4">4</button>
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="5" data-key="5" aria-label="5">5</button>
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="6" data-key="6" aria-label="6">6</button>
+        <button type="button" class="btn btn-operator" data-action="operator" data-value="×" data-key="*" aria-label="Multiply">&times;</button>
+
+        <!-- Row 4 -->
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="1" data-key="1" aria-label="1">1</button>
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="2" data-key="2" aria-label="2">2</button>
+        <button type="button" class="btn btn-digit" data-action="digit" data-value="3" data-key="3" aria-label="3">3</button>
+        <button type="button" class="btn btn-operator" data-action="operator" data-value="-" data-key="-" aria-label="Subtract">&minus;</button>
+
+        <!-- Row 5 -->
+        <button type="button" class="btn btn-digit btn-span-2" data-action="digit" data-value="0" data-key="0" aria-label="0">0</button>
+        <button type="button" class="btn btn-digit" data-action="decimal" data-key="." aria-label="Decimal point">.</button>
+        <button type="button" class="btn btn-operator" data-action="operator" data-value="+" data-key="+" aria-label="Add">+</button>
+
+        <!-- Row 6 -->
+        <button type="button" class="btn btn-utility" data-action="toggle-sign" aria-label="Plus or minus">&plusmn;</button>
+        <button type="button" class="btn btn-utility" data-action="percent" data-key="%" aria-label="Percent">%</button>
+        <button type="button" class="btn btn-equals btn-span-2" data-action="equals" data-key="Enter" aria-label="Equals">=</button>
+      </div>
+    </section>
+
+    <p class="shortcuts-hint" aria-hidden="true">
+      <span>Keyboard:</span>
+      <kbd>0</kbd>-<kbd>9</kbd>
+      <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>
+      <kbd>Enter</kbd>
+      <kbd>Backspace</kbd>
+      <kbd>Esc</kbd>
+    </p>
+  </main>
+</body>
+</html>
