@@ -700,7 +700,6 @@
 
       if (justEvaluated) {
         expression = '';
-        justEvaluated = false;
         lastRepeatOp = null;
       }
 
@@ -762,7 +761,6 @@
 
       if (justEvaluated) {
         expression = '';
-        justEvaluated = false;
         lastRepeatOp = null;
       } else {
         waitingForOperand = false;
@@ -892,71 +890,112 @@
       if (!button) {
         return;
       }
+      if (event.detail > 0 && typeof button.blur === 'function') {
+        button.blur();
+      }
       triggerAction(button.dataset.action, button.dataset.value);
     });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) {
-        return;
+    function blurFocusedKeypadButton() {
+      const active = document.activeElement;
+      if (
+        active &&
+        typeof active.blur === 'function' &&
+        typeof keypadEl.contains === 'function' &&
+        keypadEl.contains(active)
+      ) {
+        active.blur();
       }
+    }
 
-      const key = event.key;
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+          return;
+        }
 
-      if (/^[0-9]$/.test(key)) {
-        event.preventDefault();
-        flashButtonByKey(key);
-        triggerAction('digit', key);
-        return;
-      }
+        const key = event.key;
 
-      if (key === '.') {
-        event.preventDefault();
-        flashButtonByKey('.');
-        triggerAction('decimal');
-        return;
-      }
+        if (/^[0-9]$/.test(key)) {
+          event.preventDefault();
+          flashButtonByKey(key);
+          triggerAction('digit', key);
+          return;
+        }
 
-      if (key === '+' || key === '-' || key === '*' || key === '/') {
-        event.preventDefault();
-        flashButtonByKey(key);
-        triggerAction('operator', key);
-        return;
-      }
+        if (key === '.') {
+          event.preventDefault();
+          flashButtonByKey('.');
+          triggerAction('decimal');
+          return;
+        }
 
-      if (key === 'Enter' || key === '=') {
-        event.preventDefault();
-        flashButtonByKey('Enter');
-        triggerAction('equals');
-        return;
-      }
+        if (key === '+' || key === '-' || key === '*' || key === '/') {
+          event.preventDefault();
+          flashButtonByKey(key);
+          triggerAction('operator', key);
+          return;
+        }
 
-      if (key === 'Backspace') {
-        event.preventDefault();
-        flashButtonByKey('Backspace');
-        triggerAction('backspace');
-        return;
-      }
+        if (key === 'Enter' || key === '=') {
+          event.preventDefault();
+          if (typeof event.stopPropagation === 'function') {
+            event.stopPropagation();
+          }
+          if (key === 'Enter') {
+            blurFocusedKeypadButton();
+          }
+          flashButtonByKey('Enter');
+          triggerAction('equals');
+          return;
+        }
 
-      if (key === 'Escape') {
-        event.preventDefault();
-        flashButtonByKey('Escape');
-        triggerAction('all-clear');
-        return;
-      }
+        if (key === 'Backspace') {
+          event.preventDefault();
+          flashButtonByKey('Backspace');
+          triggerAction('backspace');
+          return;
+        }
 
-      if (key === 'Delete') {
-        event.preventDefault();
-        flashButtonByKey('Delete');
-        triggerAction('clear');
-        return;
-      }
+        if (key === 'Escape') {
+          event.preventDefault();
+          flashButtonByKey('Escape');
+          triggerAction('all-clear');
+          return;
+        }
 
-      if (key === '%') {
-        event.preventDefault();
-        flashButtonByKey('%');
-        triggerAction('percent');
-      }
-    });
+        if (key === 'Delete') {
+          event.preventDefault();
+          flashButtonByKey('Delete');
+          triggerAction('clear');
+          return;
+        }
+
+        if (key === '%') {
+          event.preventDefault();
+          flashButtonByKey('%');
+          triggerAction('percent');
+        }
+      },
+      true
+    );
+
+    // Guard against browsers/automation activating a focused button on Enter keypress/keyup.
+    for (const evtName of ['keypress', 'keyup']) {
+      document.addEventListener(
+        evtName,
+        (event) => {
+          if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            if (typeof event.stopPropagation === 'function') {
+              event.stopPropagation();
+            }
+          }
+        },
+        true
+      );
+    }
 
     render();
     return calculator;

@@ -102,6 +102,17 @@ test('plus/minus toggle avoids -0 and works mid-expression', () => {
   state = pressSequence(calc2, ['2', '+', '3', '±', '=']);
   assert.equal(state.display, '-1');
   assert.equal(state.expression, '2 + (-3) =');
+
+  // Toggling sign after '=' preserves result readiness without appending new digits onto it.
+  state = pressSequence(calc2, ['±']);
+  assert.equal(state.display, '1');
+  assert.equal(state.expression, '');
+  state = pressSequence(calc2, ['×', '4', '=']);
+  assert.equal(state.display, '4');
+
+  const calc3 = createCalculator();
+  state = pressSequence(calc3, ['4', '+', '5', '=', '±', '1']);
+  assert.equal(state.display, '1');
 });
 
 // --- Chaining & Precedence ---
@@ -270,6 +281,10 @@ test('index.html defines all 21 buttons and DOM/keyboard UI wiring works', () =>
       textContent: '',
       scrollWidth: 100,
       scrollLeft: 0,
+      blurred: false,
+      blur: () => {
+        el.blurred = true;
+      },
       setAttribute: (k, v) => {
         el.attributes[k] = String(v);
       },
@@ -294,8 +309,9 @@ test('index.html defines all 21 buttons and DOM/keyboard UI wiring works', () =>
 
   const displayEl = makeEl();
   const expressionEl = makeEl();
-  const listeners = { click: null, keydown: null };
+  const listeners = { click: null, keydown: null, keypress: null, keyup: null };
   const keypadEl = {
+    contains: (el) => buttons.includes(el),
     querySelectorAll: (sel) => {
       if (sel === '.btn-operator') return buttons.filter((b) => b.classList.contains('btn-operator'));
       if (sel === '.btn') return buttons;
@@ -309,6 +325,7 @@ test('index.html defines all 21 buttons and DOM/keyboard UI wiring works', () =>
   const { initCalculatorUI } = require('./script.js');
   const prevDocument = global.document;
   global.document = {
+    activeElement: null,
     getElementById: (id) => (id === 'display' ? displayEl : id === 'expression' ? expressionEl : null),
     querySelector: (sel) => (sel === '.keypad' ? keypadEl : null),
     addEventListener: (type, fn) => {
@@ -324,10 +341,13 @@ test('index.html defines all 21 buttons and DOM/keyboard UI wiring works', () =>
     const clickBtn = (action, value) => {
       const target = buttons.find((b) => b.dataset.action === action && (value === undefined || b.dataset.value === value));
       assert.ok(target, `Missing button ${action} ${value}`);
-      listeners.click({ target });
+      global.document.activeElement = target;
+      listeners.click({ target, detail: 1 });
+      return target;
     };
 
-    clickBtn('digit', '2');
+    const btn2 = clickBtn('digit', '2');
+    assert.equal(btn2.blurred, true);
     clickBtn('operator', '+');
     const plusBtn = buttons.find((b) => b.dataset.value === '+');
     assert.equal(plusBtn.classList.contains('is-active'), true);
@@ -336,8 +356,27 @@ test('index.html defines all 21 buttons and DOM/keyboard UI wiring works', () =>
     clickBtn('digit', '3');
     assert.equal(plusBtn.classList.contains('is-active'), false);
     clickBtn('operator', '×');
-    clickBtn('digit', '4');
-    clickBtn('equals');
+    const btn4 = clickBtn('digit', '4');
+    // Simulate focused button when Enter is pressed (e.g. via Tab navigation)
+    btn4.blurred = false;
+    global.document.activeElement = btn4;
+    let enterStopped = false;
+    let enterPrevented = false;
+    listeners.keydown({
+      key: 'Enter',
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      preventDefault: () => {
+        enterPrevented = true;
+      },
+      stopPropagation: () => {
+        enterStopped = true;
+      }
+    });
+    assert.equal(enterPrevented, true);
+    assert.equal(enterStopped, true);
+    assert.equal(btn4.blurred, true);
     assert.equal(displayEl.textContent, '14');
     assert.equal(expressionEl.textContent, '2 + 3 × 4 =');
 
